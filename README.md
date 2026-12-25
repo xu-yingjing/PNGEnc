@@ -4,6 +4,8 @@ Streaming PNG writer for C99 targets with no OS, no HAL, no dynamic allocation a
 
 The library writes a valid PNG in one pass: signature, IHDR, an optional zTXt chunk, one IDAT and IEND. Every deflate block is stored (BTYPE 00), so the output length is a closed-form function of the image size and the IDAT length field can be written before the pixels exist. Nothing is compressed; the price is about 3 bytes per pixel plus 0.06 % of block headers.
 
+The library carries no CRC table: it calls one link-time port function, `pngenc_port_crc32_update()`, for every chunk CRC. See [doc/porting.md](doc/porting.md); `examples/pngenc_demo.c` provides a reference implementation.
+
 ## Scope
 
 Supported:
@@ -48,7 +50,7 @@ void save_frame(const uint16_t *frame, uint16_t width, uint16_t height)
 }
 ```
 
-The full contract, including the callback rules and the size formulas, is in [doc/api.md](doc/api.md). `examples/pngenc_demo.c` encodes a 2x2 image and checks the 82-byte result.
+The full contract, including the callback rules and the size formulas, is in [doc/api.md](doc/api.md). The CRC port contract is in [doc/porting.md](doc/porting.md). `examples/pngenc_demo.c` encodes a 2x2 image and checks the 82-byte result; it also defines the reference CRC port.
 
 ## Sizes
 
@@ -63,7 +65,7 @@ A 480x640 frame is 922,240 raw bytes in 113 blocks, a 922,868-byte file. A zTXt 
 
 ## Verification
 
-`sh build.sh` compiles the library and the example with every warning enabled (`-Wconversion`, `-Wsign-conversion`, `-Wshadow`, `-Wundef`, `-Wwrite-strings`, `-Werror`). The release was checked with arm-none-eabi-gcc 12.3 and produced no warnings.
+`sh build.sh` compiles the library and the example with every warning enabled (`-Wconversion`, `-Wsign-conversion`, `-Wshadow`, `-Wundef`, `-Wwrite-strings`, `-Werror`). The 0.1.1 sources compile without warnings with ArmClang 6.24 for Cortex-M33 using the same warning flags.
 
 Build and run the example on a host:
 

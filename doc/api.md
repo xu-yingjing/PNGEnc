@@ -7,6 +7,7 @@ The header declares one callback table, one handle, two input structs and two fu
 - Little-endian. Four-byte lengths and CRCs are emitted by reversing a value in memory, which is only correct on a little-endian host; there is no endianness check and no byte-swap path. On a 64-bit host the length is a `size_t` and only its low four bytes are used.
 - `uint8_t` and `uint16_t` are exactly 8 and 16 bits (C99 guarantees both).
 - No floating point, no OS calls, no writable static data.
+- A linked implementation of `pngenc_port_crc32_update()`; the library carries no CRC table. See [porting.md](porting.md).
 
 ## Types
 

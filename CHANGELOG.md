@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Move CRC-32 calculation behind the link-time port function `pngenc_port_crc32_update()` declared in `src/pngenc_port.h`; the library no longer carries a CRC table. The public API in `src/pngenc.h` is unchanged, but every build now needs a linked port implementation. `examples/pngenc_demo.c` provides a reference bitwise port.
+- Update `README.md`, `doc/api.md`, `doc/porting.md` and `examples/pngenc_demo.c` for the port contract and integration steps.
+
 ## 0.1.0
 
 Initial public release. Extracted from an in-tree helper that writes an RGB565 framebuffer to a PNG carrying a zTXt metadata chunk.

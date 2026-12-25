@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "pngenc.h"
+#include "pngenc_port.h"
 
 typedef struct {
     uint8_t *dst;
@@ -22,6 +23,27 @@ static pngenc_status_t sink_write(void *ctx, const void *data, size_t len)
     sink->used += len;
 
     return PNGENC_OK;
+}
+
+uint32_t pngenc_port_crc32_update(uint32_t crc, const void *data, size_t len)
+{
+    const uint8_t *data_u8;
+    uint32_t bit;
+
+    data_u8 = (const uint8_t *)data;
+
+    while (len-- > 0U) {
+        crc ^= *data_u8++;
+        for (bit = 0U; bit < 8U; bit++) {
+            if ((crc & 1U) != 0U) {
+                crc = (crc >> 1U) ^ 0xEDB88320U;
+            } else {
+                crc >>= 1U;
+            }
+        }
+    }
+
+    return crc;
 }
 
 int main(void)
